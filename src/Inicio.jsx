@@ -41,9 +41,9 @@ function Inicio({ usuario }) {
 
   const primerNombre = perfil.nombre.split(' ')[0]
   const pestanasPorRol = {
-    empleado: [{ id: 'principal', label: 'Mis apoyos' }, { id: 'semana', label: 'Mi semana' }, { id: 'perfil', label: 'Perfil y monitoreo' }],
-    jefe: [{ id: 'principal', label: 'Gestión de apoyos' }, { id: 'semana', label: 'Semana del equipo' }, { id: 'perfil', label: 'Perfil y monitoreo' }],
-    rh: [{ id: 'principal', label: 'Panel y Asistente IA' }, { id: 'impacto', label: 'Impacto' }, { id: 'perfil', label: 'Perfil y monitoreo' }],
+    empleado: [{ id: 'principal', label: 'Mis apoyos' }, { id: 'semana', label: 'Mi semana' }, { id: 'perfil', label: 'Mi perfil' }, { id: 'monitoreo', label: 'Monitoreo' }],
+    jefe: [{ id: 'principal', label: 'Gestión de apoyos' }, { id: 'semana', label: 'Semana del equipo' }, { id: 'perfil', label: 'Mi perfil' }, { id: 'monitoreo', label: 'Monitoreo' }],
+    rh: [{ id: 'principal', label: 'Panel y Asistente IA' }, { id: 'impacto', label: 'Impacto' }, { id: 'perfil', label: 'Mi perfil' }, { id: 'monitoreo', label: 'Monitoreo' }],
   }
   const pestanas = pestanasPorRol[perfil.rol] ?? []
 
@@ -83,18 +83,17 @@ function Inicio({ usuario }) {
       {tab === 'impacto' && perfil.rol === 'rh' && <MetricasImpacto />}
 
       {tab === 'perfil' && (
-        <>
-          <section className="inicio-bloque">
-            <h2>Tus habilidades</h2>
-            {habilidades.length === 0 ? <p className="texto-suave">Aún no hay habilidades registradas.</p> : (
-              <ul className="habilidades">
-                {habilidades.map((h) => <li key={h.habilidades.nombre}>{h.habilidades.nombre}<span>{etiquetaNivel[h.nivel]}</span></li>)}
-              </ul>
-            )}
-          </section>
-          <Monitoreo usuario={usuario} />
-        </>
+        <section className="inicio-bloque">
+          <h2>Tus habilidades</h2>
+          {habilidades.length === 0 ? <p className="texto-suave">Aún no hay habilidades registradas.</p> : (
+            <ul className="habilidades">
+              {habilidades.map((h) => <li key={h.habilidades.nombre}>{h.habilidades.nombre}<span>{etiquetaNivel[h.nivel]}</span></li>)}
+            </ul>
+          )}
+        </section>
       )}
+
+      {tab === 'monitoreo' && <Monitoreo usuario={usuario} />}
     </main>
   )
 }
