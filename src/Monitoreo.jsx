@@ -5,7 +5,6 @@ import Politica from './Politica'
 
 const formatoFecha = new Intl.DateTimeFormat('es', {
   dateStyle: 'long',
-  timeStyle: 'short',
 })
 
 function Monitoreo({ usuario }) {
@@ -76,22 +75,16 @@ function Monitoreo({ usuario }) {
       {estado === 'cargando' && <p className="texto-suave">Cargando…</p>}
 
       {estado === 'error' && (
-        <p className="texto-suave">
-          No pudimos revisar el estado de tu consentimiento. Recarga la página en un momento.
-        </p>
+        <p className="texto-suave">No pudimos revisar tu consentimiento. Recarga la página.</p>
       )}
 
       {estado === 'pendiente' && (
         <>
-          <p>
-            Un programa pequeño para tu computadora mide si estás activo o inactivo, para repartir
-            mejor el trabajo. Nunca captura pantallas, teclas, correos ni páginas web.
-          </p>
-          <p className="texto-suave monitoreo-aviso">
-            Antes de descargarlo, necesitas leer y aceptar la política de uso.
+          <p className="texto-suave">
+            Mide únicamente tiempo activo e inactivo para equilibrar cargas. Nunca captura pantallas, teclas ni páginas web.
           </p>
           <button type="button" className="boton" onClick={() => setLeyendo(true)}>
-            Leer y aceptar la política
+            Leer y aceptar política
           </button>
         </>
       )}
@@ -99,7 +92,7 @@ function Monitoreo({ usuario }) {
       {estado === 'aceptado' && (
         <>
           <p className="monitoreo-ok">
-            ✓ Aceptaste la política el {formatoFecha.format(new Date(aceptadoEn))}.
+            ✓ Política aceptada el {formatoFecha.format(new Date(aceptadoEn))}.
           </p>
 
           <div className="descargas-botones">
@@ -111,38 +104,17 @@ function Monitoreo({ usuario }) {
             </a>
           </div>
 
-          <p>
-            <b>Instalación en Mac (macOS 12 o más reciente):</b>
-          </p>
-          <ol className="pasos-instalacion">
-            <li>Abre el archivo descargado y arrastra <b>TalentoActivo</b> a la carpeta Aplicaciones.</li>
-            <li>
-              Ábrelo desde Aplicaciones. La primera vez, macOS avisará que no puede verificar al
-              desarrollador: entra en Ajustes del Sistema, Privacidad y seguridad, y pulsa
-              «Abrir de todos modos».
-            </li>
-            <li>
-              Inicia sesión con tu correo y contraseña de TalentoActivo. Verás <b>TA ●</b> en la barra
-              superior: desde ahí puedes pausarlo o desinstalarlo cuando quieras.
-            </li>
-          </ol>
-
-          <p style={{ marginTop: '16px' }}>
-            <b>Instalación en Windows (Windows 10 / 11):</b>
-          </p>
-          <ol className="pasos-instalacion">
-            <li>
-              Extrae el contenido de <b>TalentoActivo-Windows.zip</b> en una carpeta (por ejemplo, en el Escritorio).
-            </li>
-            <li>
-              La primera vez, abre <b>Iniciar-TalentoActivo.bat</b> e inicia sesión con tu correo y contraseña
-              (si Windows SmartScreen avisa, pulsa «Más información» y «Ejecutar de todas formas»).
-            </li>
-            <li>
-              Luego puedes dejarlo minimizado o usar <b>Iniciar-Segundo-Plano.vbs</b> para que funcione oculto
-              y reenvíe datos automáticamente si se pierde la conexión.
-            </li>
-          </ol>
+          <details className="acordeon-instalacion">
+            <summary>Ver instrucciones de instalación (Mac y Windows)</summary>
+            <ol className="pasos-instalacion">
+              <li>
+                <b>Mac:</b> arrastra <b>TalentoActivo</b> a Aplicaciones, ábrelo (en Privacidad y seguridad pulsa «Abrir de todos modos») e inicia sesión.
+              </li>
+              <li>
+                <b>Windows:</b> extrae el ZIP, abre <b>Iniciar-TalentoActivo.bat</b> para iniciar sesión y luego usa <b>Iniciar-Segundo-Plano.vbs</b> si deseas ejecutarlo oculto.
+              </li>
+            </ol>
+          </details>
         </>
       )}
     </section>

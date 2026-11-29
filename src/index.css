@@ -54,3 +54,20 @@ p {
 .semana-subtitulo { margin: 16px 0 8px; font-size: 1rem; }
 .chips-habilidades { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .chip-habilidad { font-size: 0.82rem; padding: 3px 10px; border-radius: 999px; background: #fff1de; color: var(--naranja-oscuro); font-weight: 600; }
+
+/* ===== Limpieza visual y pestañas por rol ===== */
+.inicio { max-width: 920px; margin: 0 auto; display: grid; gap: 20px; }
+.inicio-saludo-compacto { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 18px 22px; background: var(--blanco); border: 1px solid var(--borde); border-radius: 14px; }
+.inicio-saludo-compacto h1 { margin: 0; font-size: 1.55rem; }
+.inicio-saludo-compacto p { margin: 4px 0 0; color: var(--texto-suave); font-size: 0.95rem; }
+
+.pestanas-nav { display: flex; gap: 8px; flex-wrap: wrap; background: var(--blanco); padding: 6px; border: 1px solid var(--borde); border-radius: 12px; width: fit-content; }
+.pestana-btn { padding: 8px 16px; border: none; border-radius: 8px; background: transparent; color: var(--texto-suave); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+.pestana-btn:hover { color: var(--texto); background: var(--fondo); }
+.pestana-btn.activa { background: var(--naranja-oscuro); color: var(--blanco); }
+
+.inicio-bloque { padding: 22px 24px; border-radius: 14px; }
+.inicio-bloque h2 { margin-top: 0; margin-bottom: 6px; font-size: 1.2rem; }
+.acordeon-instalacion { margin-top: 12px; border: 1px solid var(--borde); border-radius: 10px; padding: 10px 14px; background: var(--fondo); }
+.acordeon-instalacion summary { cursor: pointer; font-weight: 600; font-size: 0.93rem; color: var(--texto); }
+.acordeon-instalacion .pasos-instalacion { margin-top: 10px; font-size: 0.92rem; }

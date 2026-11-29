@@ -6,6 +6,7 @@ import MiSemana from './MiSemana'
 import PanelJefe from './PanelJefe'
 import SemanaEquipo from './SemanaEquipo'
 import PanelRH from './PanelRH'
+import MetricasImpacto from './MetricasImpacto'
 
 const etiquetaRol = {
   empleado: 'Empleado',
@@ -19,14 +20,11 @@ const etiquetaNivel = {
   avanzado: 'Avanzado',
 }
 
-const proximamente = {
-  rh: ['Ver los números que demuestran que funciona (Fase 8)'],
-}
-
 function Inicio({ usuario }) {
   const [perfil, setPerfil] = useState(null)
   const [habilidades, setHabilidades] = useState([])
   const [problema, setProblema] = useState('')
+  const [tab, setTab] = useState('principal')
 
   async function cargarHabilidades() {
     const { data: lista } = await supabase
@@ -67,61 +65,102 @@ function Inicio({ usuario }) {
   if (!perfil) return <p className="cargando">Cargando…</p>
 
   const primerNombre = perfil.nombre.split(' ')[0]
-  const pendientesRol = proximamente[perfil.rol] ?? []
+
+  const pestanasPorRol = {
+    empleado: [
+      { id: 'principal', label: 'Mis apoyos' },
+      { id: 'semana', label: 'Mi semana' },
+      { id: 'perfil', label
+
+  if (problema) return <p className="cargando">{problema}</p>
+  if (!perfil) return <p className="cargando">Cargando…</p>
+
+  const primerNombre = perfil.nombre.split(' ')[0]
+
+  const pestanasPorRol = {
+    empleado: [
+      { id: 'principal', label: 'Mis apoyos' },
+      { id: 'semana', label: 'Mi semana' },
+      { id: 'perfil', label: 'Perfil y monitoreo' },
+    ],
+    jefe: [
+      { id: 'principal', label: 'Gestión de apoyos' },
+      { id: 'semana', label: 'Semana del equipo' },
+      { id: 'perfil', label: 'Perfil y monitoreo' },
+    ],
+    rh: [
+      { id: 'principal', label: 'Panel y Asistente IA' },
+      { id: 'impacto', label: 'Impacto' },
+      { id: 'perfil', label: 'Perfil y monitoreo' },
+    ],
+  }
+
+  const pestanas = pestanasPorRol[perfil.rol] ?? []
 
   return (
     <main className="inicio">
-      <section className="inicio-saludo">
-        <h1>Hola, {primerNombre}</h1>
-        <p>
-          {perfil.cargo} · {perfil.areas?.nombre}
-        </p>
+      <section className="inicio-saludo-compacto">
+        <div>
+          <h1>Hola, {primerNombre}</h1>
+          <p>
+            {perfil.cargo} · {perfil.areas?.nombre}
+          </p>
+        </div>
         <span className="etiqueta-rol">{etiquetaRol[perfil.rol]}</span>
       </section>
 
-      <section className="inicio-bloque">
-        <h2>Tus habilidades</h2>
-        {habilidades.length === 0 ? (
-          <p className="texto-suave">Aún no hay habilidades registradas.</p>
-        ) : (
-          <ul className="habilidades">
-            {habilidades.map((h) => (
-              <li key={h.habilidades.nombre}>
-                {h.habilidades.nombre}
-                <span>{etiquetaNivel[h.nivel]}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <nav className="pestanas-nav" aria-label="Navegación principal">
+        {pestanas.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            className={`pestana-btn ${tab === p.id ? 'activa' : ''}`}
+            onClick={() => setTab(p.id)}
+          >
+            {p.label}
+          </button>
+        ))}
+      </nav>
 
-      <Monitoreo usuario={usuario} />
-
-      {perfil.rol === 'empleado' && (
+      {tab === 'principal' && (
         <>
-          <MisApoyos usuario={usuario} />
-          <MiSemana usuario={usuario} onHabilidadGanada={cargarHabilidades} />
+          {perfil.rol === 'empleado' && <MisApoyos usuario={usuario} />}
+          {perfil.rol === 'jefe' && <PanelJefe usuario={usuario} />}
+          {perfil.rol === 'rh' && <PanelRH />}
         </>
       )}
 
-      {perfil.rol === 'jefe' && (
+      {tab === 'semana' && (
         <>
-          <PanelJefe usuario={usuario} />
-          <SemanaEquipo />
+          {perfil.rol === 'empleado' && (
+            <MiSemana usuario={usuario} onHabilidadGanada={cargarHabilidades} />
+          )}
+          {perfil.rol === 'jefe' && <SemanaEquipo />}
         </>
       )}
 
-      {perfil.rol === 'rh' && <PanelRH />}
+      {tab === 'impacto' && perfil.rol === 'rh' && <MetricasImpacto />}
 
-      {pendientesRol.length > 0 && (
-        <section className="inicio-bloque">
-          <h2>Próximamente para ti</h2>
-          <ul className="lista-proximamente">
-            {pendientesRol.map((texto) => (
-              <li key={texto}>{texto}</li>
-            ))}
-          </ul>
-        </section>
+      {tab === 'perfil' && (
+        <>
+          <section className="inicio-bloque">
+            <h2>Tus habilidades</h2>
+            {habilidades.length === 0 ? (
+              <p className="texto-suave">Aún no hay habilidades registradas.</p>
+            ) : (
+              <ul className="habilidades">
+                {habilidades.map((h) => (
+                  <li key={h.habilidades.nombre}>
+                    {h.habilidades.nombre}
+                    <span>{etiquetaNivel[h.nivel]}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <Monitoreo usuario={usuario} />
+        </>
       )}
     </main>
   )
