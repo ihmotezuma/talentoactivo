@@ -8,17 +8,8 @@ import SemanaEquipo from './SemanaEquipo'
 import PanelRH from './PanelRH'
 import MetricasImpacto from './MetricasImpacto'
 
-const etiquetaRol = {
-  empleado: 'Empleado',
-  jefe: 'Jefe de área',
-  rh: 'Recursos Humanos',
-}
-
-const etiquetaNivel = {
-  basico: 'Básico',
-  intermedio: 'Intermedio',
-  avanzado: 'Avanzado',
-}
+const etiquetaRol = { empleado: 'Empleado', jefe: 'Jefe de área', rh: 'Recursos Humanos' }
+const etiquetaNivel = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado' }
 
 function Inicio({ usuario }) {
   const [perfil, setPerfil] = useState(null)
@@ -27,74 +18,33 @@ function Inicio({ usuario }) {
   const [tab, setTab] = useState('principal')
 
   async function cargarHabilidades() {
-    const { data: lista } = await supabase
-      .from('perfil_habilidades')
-      .select('nivel, habilidades(nombre)')
-      .eq('perfil_id', usuario.id)
+    const { data: lista } = await supabase.from('perfil_habilidades').select('nivel, habilidades(nombre)').eq('perfil_id', usuario.id)
     setHabilidades(lista ?? [])
   }
 
   useEffect(() => {
     let activo = true
     async function cargar() {
-      const { data, error } = await supabase
-        .from('perfiles')
-        .select('nombre, cargo, rol, es_pasante, areas(nombre)')
-        .eq('id', usuario.id)
-        .single()
+      const { data, error } = await supabase.from('perfiles').select('nombre, cargo, rol, es_pasante, areas(nombre)').eq('id', usuario.id).single()
       if (!activo) return
-      if (error) {
-        setProblema('No pudimos cargar tu perfil. Cierra sesión y vuelve a entrar.')
-        return
-      }
+      if (error) { setProblema('No pudimos cargar tu perfil.'); return }
       setPerfil(data)
-
-      const { data: lista } = await supabase
-        .from('perfil_habilidades')
-        .select('nivel, habilidades(nombre)')
-        .eq('perfil_id', usuario.id)
+      const { data: lista } = await supabase.from('perfil_habilidades').select('nivel, habilidades(nombre)').eq('perfil_id', usuario.id)
       if (activo) setHabilidades(lista ?? [])
     }
     cargar()
-    return () => {
-      activo = false
-    }
+    return () => { activo = false }
   }, [usuario.id])
 
   if (problema) return <p className="cargando">{problema}</p>
   if (!perfil) return <p className="cargando">Cargando…</p>
 
   const primerNombre = perfil.nombre.split(' ')[0]
-
   const pestanasPorRol = {
-    empleado: [
-      { id: 'principal', label: 'Mis apoyos' },
-      { id: 'semana', label: 'Mi semana' },
-      { id: 'perfil', label
-
-  if (problema) return <p className="cargando">{problema}</p>
-  if (!perfil) return <p className="cargando">Cargando…</p>
-
-  const primerNombre = perfil.nombre.split(' ')[0]
-
-  const pestanasPorRol = {
-    empleado: [
-      { id: 'principal', label: 'Mis apoyos' },
-      { id: 'semana', label: 'Mi semana' },
-      { id: 'perfil', label: 'Perfil y monitoreo' },
-    ],
-    jefe: [
-      { id: 'principal', label: 'Gestión de apoyos' },
-      { id: 'semana', label: 'Semana del equipo' },
-      { id: 'perfil', label: 'Perfil y monitoreo' },
-    ],
-    rh: [
-      { id: 'principal', label: 'Panel y Asistente IA' },
-      { id: 'impacto', label: 'Impacto' },
-      { id: 'perfil', label: 'Perfil y monitoreo' },
-    ],
+    empleado: [{ id: 'principal', label: 'Mis apoyos' }, { id: 'semana', label: 'Mi semana' }, { id: 'perfil', label: 'Perfil y monitoreo' }],
+    jefe: [{ id: 'principal', label: 'Gestión de apoyos' }, { id: 'semana', label: 'Semana del equipo' }, { id: 'perfil', label: 'Perfil y monitoreo' }],
+    rh: [{ id: 'principal', label: 'Panel y Asistente IA' }, { id: 'impacto', label: 'Impacto' }, { id: 'perfil', label: 'Perfil y monitoreo' }],
   }
-
   const pestanas = pestanasPorRol[perfil.rol] ?? []
 
   return (
@@ -102,21 +52,14 @@ function Inicio({ usuario }) {
       <section className="inicio-saludo-compacto">
         <div>
           <h1>Hola, {primerNombre}</h1>
-          <p>
-            {perfil.cargo} · {perfil.areas?.nombre}
-          </p>
+          <p>{perfil.cargo} · {perfil.areas?.nombre}</p>
         </div>
         <span className="etiqueta-rol">{etiquetaRol[perfil.rol]}</span>
       </section>
 
       <nav className="pestanas-nav" aria-label="Navegación principal">
         {pestanas.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            className={`pestana-btn ${tab === p.id ? 'activa' : ''}`}
-            onClick={() => setTab(p.id)}
-          >
+          <button key={p.id} type="button" className={`pestana-btn ${tab === p.id ? 'activa' : ''}`} onClick={() => setTab(p.id)}>
             {p.label}
           </button>
         ))}
@@ -132,9 +75,7 @@ function Inicio({ usuario }) {
 
       {tab === 'semana' && (
         <>
-          {perfil.rol === 'empleado' && (
-            <MiSemana usuario={usuario} onHabilidadGanada={cargarHabilidades} />
-          )}
+          {perfil.rol === 'empleado' && <MiSemana usuario={usuario} onHabilidadGanada={cargarHabilidades} />}
           {perfil.rol === 'jefe' && <SemanaEquipo />}
         </>
       )}
@@ -145,20 +86,12 @@ function Inicio({ usuario }) {
         <>
           <section className="inicio-bloque">
             <h2>Tus habilidades</h2>
-            {habilidades.length === 0 ? (
-              <p className="texto-suave">Aún no hay habilidades registradas.</p>
-            ) : (
+            {habilidades.length === 0 ? <p className="texto-suave">Aún no hay habilidades registradas.</p> : (
               <ul className="habilidades">
-                {habilidades.map((h) => (
-                  <li key={h.habilidades.nombre}>
-                    {h.habilidades.nombre}
-                    <span>{etiquetaNivel[h.nivel]}</span>
-                  </li>
-                ))}
+                {habilidades.map((h) => <li key={h.habilidades.nombre}>{h.habilidades.nombre}<span>{etiquetaNivel[h.nivel]}</span></li>)}
               </ul>
             )}
           </section>
-
           <Monitoreo usuario={usuario} />
         </>
       )}
