@@ -71,3 +71,13 @@ p {
 .acordeon-instalacion { margin-top: 12px; border: 1px solid var(--borde); border-radius: 10px; padding: 10px 14px; background: var(--fondo); }
 .acordeon-instalacion summary { cursor: pointer; font-weight: 600; font-size: 0.93rem; color: var(--texto); }
 .acordeon-instalacion .pasos-instalacion { margin-top: 10px; font-size: 0.92rem; }
+
+/* ===== Indicador de agente y toast ===== */
+.encabezado-badges { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.badge-agente { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; border: 1px solid var(--borde); background: var(--fondo); color: var(--texto-suave); }
+.badge-agente.activo { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+.punto-agente { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; }
+.badge-agente.activo .punto-agente { background: #10b981; }
+
+.toast-flotante { position: fixed; bottom: 24px; right: 24px; z-index: 999; background: #065f46; color: #ffffff; padding: 12px 18px; border-radius: 10px; font-size: 0.92rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.18); animation: aparecerToast 0.2s ease; }
+@keyframes aparecerToast { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }

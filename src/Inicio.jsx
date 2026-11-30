@@ -14,12 +14,20 @@ const etiquetaNivel = { basico: 'Básico', intermedio: 'Intermedio', avanzado: '
 function Inicio({ usuario }) {
   const [perfil, setPerfil] = useState(null)
   const [habilidades, setHabilidades] = useState([])
+  const [agenteActivo, setAgenteActivo] = useState(false)
+  const [toast, setToast] = useState('')
   const [problema, setProblema] = useState('')
   const [tab, setTab] = useState('principal')
+
+  function mostrarToast(msg) {
+    setToast(msg)
+    setTimeout(() => setToast(''), 3000)
+  }
 
   async function cargarHabilidades() {
     const { data: lista } = await supabase.from('perfil_habilidades').select('nivel, habilidades(nombre)').eq('perfil_id', usuario.id)
     setHabilidades(lista ?? [])
+    mostrarToast('✓ Nueva habilidad añadida a tu perfil')
   }
 
   useEffect(() => {
@@ -29,8 +37,15 @@ function Inicio({ usuario }) {
       if (!activo) return
       if (error) { setProblema('No pudimos cargar tu perfil.'); return }
       setPerfil(data)
-      const { data: lista } = await supabase.from('perfil_habilidades').select('nivel, habilidades(nombre)').eq('perfil_id', usuario.id)
-      if (activo) setHabilidades(lista ?? [])
+
+      const hoy = new Date().toISOString().slice(0, 10)
+      const [habRes, actRes] = await Promise.all([
+        supabase.from('perfil_habilidades').select('nivel, habilidades(nombre)').eq('perfil_id', usuario.id),
+        supabase.from('actividad_diaria').select('minutos_activos').eq('perfil_id', usuario.id).eq('fecha', hoy).maybeSingle(),
+      ])
+      if (!activo) return
+      setHabilidades(habRes.data ?? [])
+      setAgenteActivo((actRes.data?.minutos_activos ?? 0) > 0)
     }
     cargar()
     return () => { activo = false }
@@ -43,7 +58,7 @@ function Inicio({ usuario }) {
   const pestanasPorRol = {
     empleado: [{ id: 'principal', label: 'Mis apoyos' }, { id: 'semana', label: 'Mi semana' }, { id: 'perfil', label: 'Mi perfil' }, { id: 'monitoreo', label: 'Monitoreo' }],
     jefe: [{ id: 'principal', label: 'Gestión de apoyos' }, { id: 'semana', label: 'Semana del equipo' }, { id: 'perfil', label: 'Mi perfil' }, { id: 'monitoreo', label: 'Monitoreo' }],
-    rh: [{ id: 'principal', label: 'Panel y Asistente IA' }, { id: 'impacto', label: 'Impacto' }, { id: 'perfil', label: 'Mi perfil' }, { id: 'monitoreo', label: 'Monitoreo' }],
+    rh: [{ id: 'principal', label: 'Panel de carga' }, { id: 'ia', label: 'Asistente IA' }, { id: 'impacto', label: 'Impacto' }, { id: 'perfil', label: 'Mi perfil' }, { id: 'monitoreo', label: 'Monitoreo' }],
   }
   const pestanas = pestanasPorRol[perfil.rol] ?? []
 
@@ -54,7 +69,13 @@ function Inicio({ usuario }) {
           <h1>Hola, {primerNombre}</h1>
           <p>{perfil.cargo} · {perfil.areas?.nombre}</p>
         </div>
-        <span className="etiqueta-rol">{etiquetaRol[perfil.rol]}</span>
+        <div className="encabezado-badges">
+          <span className={`badge-agente ${agenteActivo ? 'activo' : ''}`} title="Estado del agente de monitoreo hoy">
+            <span className="punto-agente" />
+            {agenteActivo ? 'Agente activo hoy' : 'Sin actividad hoy'}
+          </span>
+          <span className="etiqueta-rol">{etiquetaRol[perfil.rol]}</span>
+        </div>
       </section>
 
       <nav className="pestanas-nav" aria-label="Navegación principal">
@@ -69,9 +90,11 @@ function Inicio({ usuario }) {
         <>
           {perfil.rol === 'empleado' && <MisApoyos usuario={usuario} />}
           {perfil.rol === 'jefe' && <PanelJefe usuario={usuario} />}
-          {perfil.rol === 'rh' && <PanelRH />}
+          {perfil.rol === 'rh' && <PanelRH seccion="panel" onNotificar={mostrarToast} />}
         </>
       )}
+
+      {tab === 'ia' && perfil.rol === 'rh' && <PanelRH seccion="ia" onNotificar={mostrarToast} />}
 
       {tab === 'semana' && (
         <>
@@ -94,6 +117,8 @@ function Inicio({ usuario }) {
       )}
 
       {tab === 'monitoreo' && <Monitoreo usuario={usuario} />}
+
+      {toast && <div className="toast-flotante" role="status">{toast}</div>}
     </main>
   )
 }
