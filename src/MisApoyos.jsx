@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
-import { ETIQUETA_ESTADO, SELECCION_TAREA, plural } from './tareasComunes'
+import { ETIQUETA_ESTADO, SELECCION_TAREA } from './tareasComunes'
 
 // Tarjeta del empleado: su disponibilidad y las tareas de apoyo que le asignaron.
 function MisApoyos({ usuario }) {
   const [disp, setDisp] = useState(null)
   const [tareas, setTareas] = useState(null)
-  const [regulares, setRegulares] = useState(0)
   const [rechazando, setRechazando] = useState(null) // id de la tarea que se rechaza
   const [motivo, setMotivo] = useState('')
   const [trabajando, setTrabajando] = useState(false)
@@ -30,7 +29,6 @@ function MisApoyos({ usuario }) {
     }
     const todas = t.data ?? []
     setTareas(todas.filter((x) => x.tipo === 'apoyo'))
-    setRegulares(todas.filter((x) => x.tipo === 'regular' && x.estado !== 'en_revision').length)
   }, [usuario.id])
 
   useEffect(() => {
@@ -67,10 +65,6 @@ function MisApoyos({ usuario }) {
           ● Por ahora <b>no apareces como disponible</b>: tu actividad reciente está en un nivel
           normal. Nadie más ve esta información.
         </p>
-      )}
-
-      {regulares > 0 && (
-        <p className="texto-suave">Además tienes {regulares} {plural(regulares, 'tarea regular abierta', 'tareas regulares abiertas')} en tu área.</p>
       )}
 
       {error && <p className="aviso-error">{error}</p>}
