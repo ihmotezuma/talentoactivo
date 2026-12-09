@@ -2,29 +2,36 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
 import { ETIQUETA_ESTADO, SELECCION_TAREA } from './tareasComunes'
 
-// Panel del jefe de área: publicar tareas de apoyo, ver a quién recomienda el sistema,
-// asignar y aprobar lo terminado.
 function PanelJefe({ usuario }) {
   const [tareas, setTareas] = useState(null)
   const [habilidades, setHabilidades] = useState([])
+  const [proyectos, setProyectos] = useState([])
   const [escribiendo, setEscribiendo] = useState(false)
-  const [recomendando, setRecomendando] = useState(null) // { id, lista } | { id, cargando }
+  const [recomendando, setRecomendando] = useState(null)
   const [trabajando, setTrabajando] = useState(false)
   const [error, setError] = useState('')
 
   const cargar = useCallback(async () => {
-    const { data, error: err } = await supabase
-      .from('tareas')
-      .select(SELECCION_TAREA)
-      .eq('creada_por', usuario.id)
-      .in('estado', ['publicada', 'asignada', 'en_curso', 'en_revision'])
-      .order('creada_en', { ascending: false })
-    if (err) {
+    const [tRes, pRes] = await Promise.all([
+      supabase
+        .from('tareas')
+        .select(SELECCION_TAREA)
+        .eq('creada_por', usuario.id)
+        .in('estado', ['publicada', 'asignada', 'en_curso', 'en_revision'])
+        .order('creada_en', { ascending: false }),
+      supabase
+        .from('proyectos')
+        .select('id, nombre')
+        .neq('estado', 'completado')
+        .order('nombre'),
+    ])
+    if (tRes.error) {
       setError('No pudimos cargar tus tareas. Recarga la página en un momento.')
       setTareas([])
       return
     }
-    setTareas(data ?? [])
+    setTareas(tRes.data ?? [])
+    setProyectos(pRes.data ?? [])
   }, [usuario.id])
 
   useEffect(() => {
@@ -60,7 +67,6 @@ function PanelJefe({ usuario }) {
 
   if (tareas === null) return null
 
-  // Nadie se aprueba a sí mismo: las tareas que hizo el propio jefe no aparecen aquí.
   const porAprobar = tareas.filter((t) => t.estado === 'en_revision' && t.asignado_a_id !== usuario.id)
   const apoyos = tareas.filter((t) => t.tipo === 'apoyo' && t.estado !== 'en_revision')
 
@@ -76,11 +82,12 @@ function PanelJefe({ usuario }) {
                   <b>{t.titulo}</b>
                   <span>
                     {t.tipo === 'apoyo' && <span className="etiqueta-estado etiqueta-apoyo">Apoyo de otra área</span>}{' '}
-                    <span className="etiqueta-estado estado-en_revision">Terminada</span>
+                    <span className="etiqueta-estado estado-en_revision">En revisión</span>
                   </span>
                 </div>
                 <p className="texto-suave">
                   Hecha por {t.asignado?.nombre} · {t.horas_estimadas} h estimadas
+                  {t.proyecto?.nombre && <> · Proyecto: <b>{t.proyecto.nombre}</b></>}
                 </p>
                 <div className="acciones">
                   <button
@@ -89,7 +96,7 @@ function PanelJefe({ usuario }) {
                     disabled={trabajando}
                     onClick={() => ejecutar(supabase.rpc('aprobar_tarea', { p_tarea: t.id }))}
                   >
-                    Aprobar
+                    Aprobar entrega
                   </button>
                 </div>
               </li>
@@ -110,6 +117,8 @@ function PanelJefe({ usuario }) {
         {escribiendo && (
           <FormularioApoyo
             habilidades={habilidades}
+            proyectos={proyectos}
+            tareasPrevias={tareas}
             onCancelar={() => setEscribiendo(false)}
             onPublicada={async () => {
               setEscribiendo(false)
@@ -131,7 +140,13 @@ function PanelJefe({ usuario }) {
                 <p className="texto-suave">
                   {t.horas_estimadas} h estimadas
                   {t.asignado && <> · Asignada a {t.asignado.nombre}</>}
+                  {t.proyecto?.nombre && <> · Proyecto: <b>{t.proyecto.nombre}</b></>}
                 </p>
+                {t.dependencia && (
+                  <p className="texto-suave">
+                    🔗 Depende de: <b>{t.dependencia.titulo}</b> ({ETIQUETA_ESTADO[t.dependencia.estado]})
+                  </p>
+                )}
                 {t.tarea_habilidades.length > 0 && (
                   <p className="texto-suave">
                     Pide: {t.tarea_habilidades.map((x) => x.habilidades.nombre).join(', ')}
@@ -177,8 +192,7 @@ function PanelJefe({ usuario }) {
                       <p className="texto-suave">Buscando a las mejores personas…</p>
                     ) : recomendando.lista.length === 0 ? (
                       <p className="texto-suave">
-                        Hoy no hay nadie disponible con esas habilidades en otras áreas. Puedes
-                        intentarlo otro día o pedir menos habilidades.
+                        Hoy no hay nadie disponible con esas habilidades en otras áreas.
                       </p>
                     ) : (
                       <ol>
@@ -226,10 +240,12 @@ function PanelJefe({ usuario }) {
   )
 }
 
-function FormularioApoyo({ habilidades, onCancelar, onPublicada }) {
+function FormularioApoyo({ habilidades, proyectos, tareasPrevias, onCancelar, onPublicada }) {
   const [titulo, setTitulo] = useState('')
   const [descripcion, setDescripcion] = useState('')
   const [horas, setHoras] = useState('4')
+  const [proyectoId, setProyectoId] = useState('')
+  const [dependeDe, setDependeDe] = useState('')
   const [elegidas, setElegidas] = useState([])
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
@@ -247,6 +263,8 @@ function FormularioApoyo({ habilidades, onCancelar, onPublicada }) {
       p_descripcion: descripcion,
       p_horas: Number(horas.replace(',', '.')),
       p_habilidades: elegidas,
+      p_proyecto_id: proyectoId ? Number(proyectoId) : null,
+      p_depende_de: dependeDe ? Number(dependeDe) : null,
     })
     setEnviando(false)
     if (err) {
@@ -264,14 +282,35 @@ function FormularioApoyo({ habilidades, onCancelar, onPublicada }) {
       <label htmlFor="ap-desc">Qué hay que hacer</label>
       <textarea id="ap-desc" value={descripcion} maxLength={500} onChange={(e) => setDescripcion(e.target.value)} />
 
-      <label htmlFor="ap-horas">Horas estimadas</label>
-      <input
-        id="ap-horas"
-        inputMode="decimal"
-        value={horas}
-        onChange={(e) => setHoras(e.target.value)}
-        required
-      />
+      <div className="form-doble">
+        <div>
+          <label htmlFor="ap-horas">Horas estimadas</label>
+          <input
+            id="ap-horas"
+            inputMode="decimal"
+            value={horas}
+            onChange={(e) => setHoras(e.target.value)}
+            required
+          />
+        </div>
+        <div>
+          <label htmlFor="ap-proy">Proyecto asociado (opcional)</label>
+          <select id="ap-proy" value={proyectoId} onChange={(e) => setProyectoId(e.target.value)}>
+            <option value="">Sin proyecto específico</option>
+            {proyectos.map((p) => (
+              <option key={p.id} value={p.id}>{p.nombre}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <label htmlFor="ap-dep">Depende de actividad previa (opcional — notificará al completarse)</label>
+      <select id="ap-dep" value={dependeDe} onChange={(e) => setDependeDe(e.target.value)}>
+        <option value="">Ninguna (puede iniciarse de inmediato)</option>
+        {tareasPrevias.map((tp) => (
+          <option key={tp.id} value={tp.id}>{tp.titulo}</option>
+        ))}
+      </select>
 
       <fieldset>
         <legend>Habilidades que se necesitan</legend>
