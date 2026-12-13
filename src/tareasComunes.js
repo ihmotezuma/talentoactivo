@@ -5,7 +5,6 @@ export const SELECCION_TAREA =
   'creador:perfiles!tareas_creada_por_fkey(nombre), ' +
   'asignado:perfiles!tareas_asignada_a_fkey(nombre), ' +
   'proyecto:proyectos(id, nombre, cliente), ' +
-  'dependencia:tareas!tareas_depende_de_tarea_id_fkey(id, titulo, estado), ' +
   'tarea_habilidades(habilidades(nombre))'
 
 export const ETIQUETA_ESTADO = {
