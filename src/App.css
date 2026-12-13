@@ -566,7 +566,7 @@ a.boton { text-decoration: none; width: fit-content; }
 .chip-filtro.activo { background: var(--naranja); color: var(--blanco); border-color: var(--naranja); font-weight: 600; }
 
 .kanban-tablero { display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 6px; }
-.kanban-columna { background: var(--fondo); border: 1px solid var(--borde); border-radius: 12px; padding: 12px; min-height: 320px; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.15s, background 0.15s; }
+.kanban-columna { background: var(--fondo); border: 1px solid var(--borde); border-radius: 12px; padding: 12px; min-height: 320px; max-height: 550px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.15s, background 0.15s; }
 .kanban-columna.drop-activo { border-color: var(--naranja); background: #fff7ed; }
 .kanban-col-titulo { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--borde); padding-bottom: 8px; }
 .kanban-col-titulo strong { display: block; color: var(--azul); font-size: 0.96rem; }
