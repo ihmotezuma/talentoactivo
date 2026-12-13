@@ -16,7 +16,12 @@ function formatearMinutos(min) {
   return h > 0 ? `${h} h ${m} min` : `${m} min`
 }
 
-function MisApoyos({ usuario, onActualizarNotificaciones }) {
+function MisApoyos({
+  usuario,
+  onActualizarNotificaciones,
+  busquedaTarea,
+  onBusquedaTareaChange,
+}) {
   const [disp, setDisp] = useState(null)
   const [tareas, setTareas] = useState(null)
   const [rechazando, setRechazando] = useState(null)
@@ -80,7 +85,12 @@ function MisApoyos({ usuario, onActualizarNotificaciones }) {
 
   if (tareas === null) return <p className="cargando">Cargando tablero…</p>
 
-  const filtradas = tareas.filter((t) => (filtroTipo === 'todas' ? true : t.tipo === filtroTipo))
+  const terminoBusqueda = busquedaTarea.trim().toLowerCase()
+  const filtradas = tareas.filter((t) => {
+    const coincideTipo = filtroTipo === 'todas' || t.tipo === filtroTipo
+    const coincideNombre = (t.titulo ?? '').toLowerCase().includes(terminoBusqueda)
+    return coincideTipo && coincideNombre
+  })
 
   return (
     <section className="inicio-bloque">
@@ -125,6 +135,17 @@ function MisApoyos({ usuario, onActualizarNotificaciones }) {
       )}
 
       {error && <p className="aviso-error">{error}</p>}
+
+      <div className="busqueda-kanban">
+        <label htmlFor="busqueda-tarea">Buscar tarea</label>
+        <input
+          id="busqueda-tarea"
+          type="search"
+          placeholder="Escribe el nombre de una tarea..."
+          value={busquedaTarea}
+          onChange={(e) => onBusquedaTareaChange(e.target.value)}
+        />
+      </div>
 
       <div className="kanban-tablero">
         {COLUMNAS.map((col) => {

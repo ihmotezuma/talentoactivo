@@ -371,8 +371,10 @@
 }
 
 .barra-lateral .pestana-btn.activa {
-  background: var(--azul);
+  background: var(--naranja-oscuro);
   color: var(--blanco);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--azul);
 }
 
 .inicio-contenido {
@@ -609,8 +611,12 @@ a.boton { text-decoration: none; width: fit-content; }
 .filtros-kanban { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip-filtro { background: var(--fondo); border: 1px solid var(--borde); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; }
 .chip-filtro.activo { background: var(--naranja); color: var(--blanco); border-color: var(--naranja); font-weight: 600; }
+.busqueda-kanban { display: grid; gap: 6px; max-width: 420px; margin: 14px 0; }
+.busqueda-kanban label { font-size: 0.88rem; font-weight: 600; color: var(--texto); }
+.busqueda-kanban input { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 8px; font: inherit; background: var(--blanco); }
+.busqueda-kanban input:focus-visible { outline: 3px solid #ffd29a; border-color: var(--naranja); }
 
-.kanban-tablero { display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 6px; }
+.kanban-tablero { display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 6px; min-width: 0; }
 .kanban-columna { background: var(--fondo); border: 1px solid var(--borde); border-radius: 12px; padding: 12px; min-height: min(320px, 65vh); max-height: 65vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.15s, background 0.15s; }
 .kanban-columna.drop-activo { border-color: var(--naranja); background: #fff7ed; }
 .kanban-col-titulo { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--borde); padding-bottom: 8px; }

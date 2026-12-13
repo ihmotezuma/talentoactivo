@@ -21,6 +21,7 @@ function Inicio({ usuario }) {
   const [toast, setToast] = useState('')
   const [problema, setProblema] = useState('')
   const [tab, setTab] = useState('principal')
+  const [busquedaTarea, setBusquedaTarea] = useState('')
 
   function mostrarToast(msg) {
     setToast(msg)
@@ -188,7 +189,12 @@ function Inicio({ usuario }) {
         {tab === 'principal' && (
           <>
             {perfil.rol === 'empleado' && (
-              <MisApoyos usuario={usuario} onActualizarNotificaciones={cargarNotificaciones} />
+              <MisApoyos
+                usuario={usuario}
+                onActualizarNotificaciones={cargarNotificaciones}
+                busquedaTarea={busquedaTarea}
+                onBusquedaTareaChange={setBusquedaTarea}
+              />
             )}
             {perfil.rol === 'jefe' && <PanelJefe usuario={usuario} />}
             {perfil.rol === 'rh' && <PanelRH seccion="panel" onNotificar={mostrarToast} />}
