@@ -118,114 +118,118 @@ function Inicio({ usuario }) {
 
   return (
     <main className="inicio">
-      <section className="inicio-saludo-compacto">
-        <div>
-          <h1>Hola, {primerNombre}</h1>
-          <p>{perfil.cargo} · {perfil.areas?.nombre}</p>
-        </div>
-        <div className="encabezado-badges">
-          <div className="notif-contenedor">
+      <aside className="barra-lateral">
+        <nav className="pestanas-nav" aria-label="Navegación principal">
+          {pestanas.map((p) => (
             <button
+              key={p.id}
               type="button"
-              className={`boton-notif ${noLeidas > 0 ? 'tiene-nuevas' : ''}`}
-              onClick={() => {
-                setVerNotif((v) => !v)
-                if (!verNotif && noLeidas > 0) marcarTodasLeidas()
-              }}
-              aria-label="Notificaciones"
+              className={`pestana-btn ${tab === p.id ? 'activa' : ''}`}
+              onClick={() => setTab(p.id)}
             >
-              🔔 {noLeidas > 0 && <span className="notif-globo">{noLeidas}</span>}
+              {p.label}
             </button>
+          ))}
+        </nav>
+      </aside>
 
-            {verNotif && (
-              <div className="notif-panel">
-                <div className="notif-panel-cabeza">
-                  <strong>Notificaciones</strong>
-                  <button type="button" className="enlace" onClick={() => setVerNotif(false)}>
-                    Cerrar
-                  </button>
-                </div>
-                {notificaciones.length === 0 ? (
-                  <p className="texto-suave">No tienes notificaciones recientes.</p>
-                ) : (
-                  <ul className="notif-lista">
-                    {notificaciones.map((n) => (
-                      <li key={n.id} className={`notif-item ${!n.leida ? 'no-leida' : ''}`}>
-                        <b>{n.titulo}</b>
-                        <p>{n.mensaje}</p>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
+      <div className="inicio-contenido">
+        <section className="inicio-saludo-compacto">
+          <div>
+            <h1>Hola, {primerNombre}</h1>
+            <p>{perfil.cargo} · {perfil.areas?.nombre}</p>
           </div>
+          <div className="encabezado-badges">
+            <div className="notif-contenedor">
+              <button
+                type="button"
+                className={`boton-notif ${noLeidas > 0 ? 'tiene-nuevas' : ''}`}
+                onClick={() => {
+                  setVerNotif((v) => !v)
+                  if (!verNotif && noLeidas > 0) marcarTodasLeidas()
+                }}
+                aria-label="Notificaciones"
+              >
+                🔔 {noLeidas > 0 && <span className="notif-globo">{noLeidas}</span>}
+              </button>
 
-          <span className={`badge-agente ${agenteActivo ? 'activo' : ''}`} title="Estado del agente de monitoreo hoy">
-            <span className="punto-agente" />
-            {agenteActivo ? 'Agente activo hoy' : 'Sin actividad hoy'}
-          </span>
-          <span className="etiqueta-rol">{etiquetaRol[perfil.rol]}</span>
-        </div>
-      </section>
+              {verNotif && (
+                <div className="notif-panel">
+                  <div className="notif-panel-cabeza">
+                    <strong>Notificaciones</strong>
+                    <button type="button" className="enlace" onClick={() => setVerNotif(false)}>
+                      Cerrar
+                    </button>
+                  </div>
+                  {notificaciones.length === 0 ? (
+                    <p className="texto-suave">No tienes notificaciones recientes.</p>
+                  ) : (
+                    <ul className="notif-lista">
+                      {notificaciones.map((n) => (
+                        <li key={n.id} className={`notif-item ${!n.leida ? 'no-leida' : ''}`}>
+                          <b>{n.titulo}</b>
+                          <p>{n.mensaje}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
 
-      <nav className="pestanas-nav" aria-label="Navegación principal">
-        {pestanas.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            className={`pestana-btn ${tab === p.id ? 'activa' : ''}`}
-            onClick={() => setTab(p.id)}
-          >
-            {p.label}
-          </button>
-        ))}
-      </nav>
-
-      {tab === 'principal' && (
-        <>
-          {perfil.rol === 'empleado' && (
-            <MisApoyos usuario={usuario} onActualizarNotificaciones={cargarNotificaciones} />
-          )}
-          {perfil.rol === 'jefe' && <PanelJefe usuario={usuario} />}
-          {perfil.rol === 'rh' && <PanelRH seccion="panel" onNotificar={mostrarToast} />}
-        </>
-      )}
-
-      {tab === 'proyectos' && <Proyectos perfil={perfil} />}
-
-      {tab === 'ia' && perfil.rol === 'rh' && <PanelRH seccion="ia" onNotificar={mostrarToast} />}
-
-      {tab === 'semana' && (
-        <>
-          {perfil.rol === 'empleado' && <MiSemana usuario={usuario} onHabilidadGanada={cargarHabilidades} />}
-          {perfil.rol === 'jefe' && <SemanaEquipo />}
-        </>
-      )}
-
-      {tab === 'impacto' && perfil.rol === 'rh' && <MetricasImpacto />}
-
-      {tab === 'perfil' && (
-        <section className="inicio-bloque">
-          <h2>Tus habilidades</h2>
-          {habilidades.length === 0 ? (
-            <p className="texto-suave">Aún no hay habilidades registradas.</p>
-          ) : (
-            <ul className="habilidades">
-              {habilidades.map((h) => (
-                <li key={h.habilidades.nombre}>
-                  {h.habilidades.nombre}
-                  <span>{etiquetaNivel[h.nivel]}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+            <span className={`badge-agente ${agenteActivo ? 'activo' : ''}`} title="Estado del agente de monitoreo hoy">
+              <span className="punto-agente" />
+              {agenteActivo ? 'Agente activo hoy' : 'Sin actividad hoy'}
+            </span>
+            <span className="etiqueta-rol">{etiquetaRol[perfil.rol]}</span>
+          </div>
         </section>
-      )}
 
-      {tab === 'monitoreo' && <Monitoreo usuario={usuario} />}
+        {tab === 'principal' && (
+          <>
+            {perfil.rol === 'empleado' && (
+              <MisApoyos usuario={usuario} onActualizarNotificaciones={cargarNotificaciones} />
+            )}
+            {perfil.rol === 'jefe' && <PanelJefe usuario={usuario} />}
+            {perfil.rol === 'rh' && <PanelRH seccion="panel" onNotificar={mostrarToast} />}
+          </>
+        )}
 
-      {toast && <div className="toast-flotante" role="status">{toast}</div>}
+        {tab === 'proyectos' && <Proyectos perfil={perfil} />}
+
+        {tab === 'ia' && perfil.rol === 'rh' && <PanelRH seccion="ia" onNotificar={mostrarToast} />}
+
+        {tab === 'semana' && (
+          <>
+            {perfil.rol === 'empleado' && <MiSemana usuario={usuario} onHabilidadGanada={cargarHabilidades} />}
+            {perfil.rol === 'jefe' && <SemanaEquipo />}
+          </>
+        )}
+
+        {tab === 'impacto' && perfil.rol === 'rh' && <MetricasImpacto />}
+
+        {tab === 'perfil' && (
+          <section className="inicio-bloque">
+            <h2>Tus habilidades</h2>
+            {habilidades.length === 0 ? (
+              <p className="texto-suave">Aún no hay habilidades registradas.</p>
+            ) : (
+              <ul className="habilidades">
+                {habilidades.map((h) => (
+                  <li key={h.habilidades.nombre}>
+                    {h.habilidades.nombre}
+                    <span>{etiquetaNivel[h.nivel]}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {tab === 'monitoreo' && <Monitoreo usuario={usuario} />}
+
+        {toast && <div className="toast-flotante" role="status">{toast}</div>}
+      </div>
     </main>
   )
 }

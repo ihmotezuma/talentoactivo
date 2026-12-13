@@ -37,7 +37,7 @@ function App() {
   }
 
   return (
-    <div className="pagina">
+    <div className={`pagina ${sesion ? 'pagina-autenticada' : ''}`}>
       <header className="cabecera">
         <div className="cabecera-interior">
           <button
